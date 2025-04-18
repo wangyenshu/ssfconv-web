@@ -85,7 +85,7 @@ def getImageAvg(image_path:Path, area=(0, 0, 0, 0)):
 
 
 # 获取图片大小的函数
-def getImageSize(image_file:str):
+def getImageSize(image_file:Path):
     with Image.open(image_file) as file:
         size = file.size
         assert size[0] > 0 and size[0] < 65536 and size[1] > 0 and size[1] < 65536
@@ -93,7 +93,7 @@ def getImageSize(image_file:str):
 
 
 # 保存一个多边形到文件
-def savePolygon(size, points, color, out_file:str):
+def savePolygon(size, points, color, out_file:Path):
     img = Image.new("RGBA", size)
     draw = ImageDraw.Draw(img)
     draw.polygon(points, fill=color)

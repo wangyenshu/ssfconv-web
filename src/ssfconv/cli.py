@@ -105,14 +105,17 @@ def conv(args):
     exit(err)
 
 
-def main():
+def create_parser():
     parser = argparse.ArgumentParser(prog="ssfconv")
     # parser.add_argument("--foo", action="store_true", help="foo help")
     subparsers = parser.add_subparsers()
-
     add_parser_unpack(subparsers)
     add_parser_convert(subparsers)
+    return parser
 
+
+def main():
+    parser = create_parser()
     # print(parser.parse_args(["a", "12"]))
     args = parser.parse_args()
     args.func(args)

@@ -113,3 +113,12 @@ def colorConv(ssf_color):
     g = (color_int % 65536) // 256
     b = color_int // 65536
     return (r, g, b)
+
+
+def try_conv_to_int_tuple(val: str, fallback=None) -> tuple:
+    # 或许变成类方法，一步到位调用 CaseSensitiveConfigParser[section].get 更好，少一次判空
+    if val:
+        val = tuple(map(lambda s: int(s), val.split(",")))
+    else:
+        val = fallback
+    return val

@@ -1,7 +1,6 @@
 from ..ini_ssf_operation import *
 
-#TODO 用pathlib 替换
-import os
+from pathlib import Path
 
 def makeConfFromSsf(ssf):
     skin = CaseSensitiveConfigParser(allow_no_value = True)
@@ -25,13 +24,13 @@ def makeConfFromSsf(ssf):
     return skin
 
 
-def ssf2fcitx5(skin_dir:str):
+def ssf2fcitx5(skin_dir:Path):
     """
         转换为 fcitx5 格式
         将解压后的 ssf 皮肤，在里面创建出 theme.conf
     """
 
-    ssfw = SsfIniWrapper(Path(skin_dir))
+    ssfw = SsfIniWrapper(skin_dir)
     ssf=ssfw.getRawIni() 
 
     skin=makeConfFromSsf(ssf)
@@ -73,33 +72,30 @@ def ssf2fcitx5(skin_dir:str):
 
     # 输入框背景图
     input_bar_image = ssfw.get_image_config('Scheme_H1', 'pic')
-    input_bar_image_size = getImageSize(skin_dir + os.sep + input_bar_image)
+    input_bar_image_size = getImageSize(skin_dir / input_bar_image)
 
     # 水平拉升区域
+    
     lh = ssfw.try_get_value('Scheme_H1', 'layout_horizontal')
-    if lh:
-        lh = tuple(map(lambda s:int(s), lh.split(',')))
-    else:
-        lh = (0, 2, 2)
+    lh = try_conv_to_int_tuple(lh,(0, 2, 2))
 
     # 垂直拉升区域
     lv = ssfw.try_get_value('Scheme_H1', 'layout_vertical')
-    if lv:
-        lv = tuple(map(lambda s:int(s), lv.split(',')))
-    else:
-        lv = (0, 2, 2)
+    lv = try_conv_to_int_tuple(lv,(0, 2, 2))
 
     # 拼音边距
     pinyin_marge = ssfw.try_get_value('Scheme_H1', 'pinyin_marge')
+    pinyin_marge = try_conv_to_int_tuple(pinyin_marge)
     if pinyin_marge:
-        pinyin_marge = tuple(map(lambda s:int(s), pinyin_marge.split(',')))
+        pass
     else:
         assert False
 
     # 候选词边距
     zhongwen_marge = ssfw.try_get_value('Scheme_H1', 'zhongwen_marge')
+    zhongwen_marge = try_conv_to_int_tuple(zhongwen_marge)
     if zhongwen_marge:
-        zhongwen_marge = tuple(map(lambda s:int(s), zhongwen_marge.split(',')))
+        pass
     else:
         assert False
 
@@ -165,7 +161,7 @@ def ssf2fcitx5(skin_dir:str):
 
     # 绘制高亮的纯色图片
     # menu_highlight_color = rgbDistMax(first_color, input_color, other_color, back_color)
-    Image.new('RGBA', (38,23), (0,0,0,0)).save(skin_dir + os.sep + 'highlight.png')
+    Image.new('RGBA', (38,23), (0,0,0,0)).save(skin_dir / 'highlight.png')
 
     # 高亮背景
     skin['InputPanel/Highlight'] = {
@@ -181,8 +177,8 @@ def ssf2fcitx5(skin_dir:str):
 
 
     # 绘制 prev.png 和 next.png 颜色为 '%d %d %d' % other_color
-    savePolygon((16,24), ((5,6),(5,18),(11,12)), other_color, skin_dir + os.sep + 'next.png')
-    savePolygon((16,24), ((11,6),(11,18),(5,12)), other_color, skin_dir + os.sep + 'prev.png')
+    savePolygon((16,24), ((5,6),(5,18),(11,12)), other_color, skin_dir / 'next.png')
+    savePolygon((16,24), ((11,6),(11,18),(5,12)), other_color, skin_dir / 'prev.png')
 
 
     # 前一页的箭头
@@ -211,31 +207,19 @@ def ssf2fcitx5(skin_dir:str):
 
     # 水平拉升区域
     lh = ssfw.try_get_value('Scheme_V1', 'layout_horizontal')
-    if lh:
-        lh = tuple(map(lambda s:int(s), lh.split(',')))
-    else:
-        lh = None
+    lh = try_conv_to_int_tuple(lh)
 
     # 垂直拉升区域
     lv = ssfw.try_get_value('Scheme_V1', 'layout_vertical')
-    if lv:
-        lv = tuple(map(lambda s:int(s), lv.split(',')))
-    else:
-        lv = None
-
+    lv = try_conv_to_int_tuple(lv)
+    
     # 拼音边距
     pinyin_marge = ssfw.try_get_value('Scheme_V1', 'pinyin_marge')
-    if pinyin_marge:
-        pinyin_marge = tuple(map(lambda s:int(s), pinyin_marge.split(',')))
-    else:
-        pinyin_marge = None
+    pinyin_marge = try_conv_to_int_tuple(pinyin_marge)
 
     # 候选词边距
     zhongwen_marge = ssfw.try_get_value('Scheme_V1', 'zhongwen_marge')
-    if zhongwen_marge:
-        zhongwen_marge = tuple(map(lambda s:int(s), zhongwen_marge.split(',')))
-    else:
-        zhongwen_marge = None
+    zhongwen_marge = try_conv_to_int_tuple(zhongwen_marge)
 
     if Scheme_V1_pic and lh and lv and pinyin_marge and zhongwen_marge:
         # 背景图片
@@ -281,7 +265,7 @@ def ssf2fcitx5(skin_dir:str):
                     a[i][j][1] = back_color[1]
                     a[i][j][2] = back_color[2]
         img = Image.fromarray(a)
-        img.save(skin_dir + os.sep + 'menu.png')
+        img.save(skin_dir / 'menu.png')
 
         # 背景图片
         skin['Menu/Background'] = {
@@ -313,7 +297,7 @@ def ssf2fcitx5(skin_dir:str):
 
     # 绘制高亮的透明图片
     #menu_highlight_color = rgbDistMax((255,255,255), back_color, input_color, first_color, other_color)
-    Image.new('RGBA', (38,23), (0,0,0,0)).save(skin_dir + os.sep + 'menu_highlight.png')
+    Image.new('RGBA', (38,23), (0,0,0,0)).save(skin_dir / 'menu_highlight.png')
 
     # 高亮背景
     skin['Menu/Highlight'] = {
@@ -342,7 +326,7 @@ def ssf2fcitx5(skin_dir:str):
                 a[i][j][1] = other_color[1]
                 a[i][j][2] = other_color[2]
     img = Image.fromarray(a)
-    img.save(skin_dir + os.sep + 'radio.png')
+    img.save(skin_dir / 'radio.png')
 
     # 复选框图片
     skin['Menu/CheckBox'] = {
@@ -350,7 +334,7 @@ def ssf2fcitx5(skin_dir:str):
     }
 
     # 绘制箭头图片
-    savePolygon((6,12), ((0,0),(6,6),(0,12)), other_color, skin_dir + os.sep + 'arrow.png')
+    savePolygon((6,12), ((0,0),(6,6),(0,12)), other_color, skin_dir / 'arrow.png')
 
     # 箭头图片
     skin['Menu/SubMenu'] = {
@@ -372,5 +356,5 @@ def ssf2fcitx5(skin_dir:str):
         'Bottom': 5,
     }
 
-    skin.write(open(skin_dir + os.sep + 'theme.conf', 'w', encoding="utf-8"), False)
+    skin.write(open(skin_dir / 'theme.conf', 'w', encoding="utf-8"), False)
     return 0

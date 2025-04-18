@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ssfconv"
-version = "1.2.1"
+version = "1.2.2"
 dependencies = ["pycryptodomex", "pillow", "numpy"]
 requires-python = ">=3.10"
 authors = [
@@ -16,9 +16,9 @@ authors = [
 description = "Sogou input method skin file (.ssf file) converter"
 readme = "README.md"
 keywords = ["ssf", "fcitx", "fcitx5", "Fcitx5 Classic User interface"]
+license = { text ="GPL-3.0-or-later" }
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
     "Operating System :: OS Independent",
     "Environment :: Console",
     "Intended Audience :: End Users/Desktop",
@@ -27,8 +27,8 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/radnd/ssfconv.git"
-Issues = "https://github.com/radnd/ssfconv/issues"
+Repository = "https://codeberg.org/radnd/ssfconv.git"
+Issues = "https://codeberg.org/radnd/ssfconv/issues"
 
 [project.scripts]
 ssfconv = "ssfconv.cli:main"
