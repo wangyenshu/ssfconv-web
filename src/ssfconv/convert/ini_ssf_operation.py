@@ -23,7 +23,11 @@ class SsfIniWrapper:
         """
         为了重复使用，不和init合并
         """
-        skin_ini = self.skin_dir / "skin.ini"
+        # 文件名大小写不固定，有的皮肤里是 Skin.ini
+        skin_ini = next(
+            (p for p in self.skin_dir.iterdir() if p.name.lower() == "skin.ini"),
+            self.skin_dir / "skin.ini",
+        )
         if not skin_ini.is_file():
             sys.stderr.write(_("Cant found skin.ini\n"))
             return 1
