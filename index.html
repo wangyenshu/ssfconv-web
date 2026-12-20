@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ssfconv</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+</head>
+<body>
+<h1>ssfconv</h1>
+<p>Sogou input method skin file (.ssf file) converter</p>
+<form id="form">
+<p><label>Skin file <input type="file" id="src" accept=".ssf" required></label></p>
+<p><label>Output skin type <select id="type">
+<option value="fcitx5">fcitx5</option>
+<option value="fcitx">fcitx</option>
+</select></label></p>
+<p><button id="run" disabled>Convert</button></p>
+</form>
+<p><a id="download" hidden></a></p>
+<pre id="log"></pre>
+<script>
+const log = document.getElementById("log");
+const button = document.getElementById("run");
+const download = document.getElementById("download");
+
+function print(text) {
+  log.textContent += text + "\n";
+}
+
+async function init() {
+  print("Loading Pyodide");
+  const pyodide = await loadPyodide();
+  pyodide.setStdout({ batched: print });
+  pyodide.setStderr({ batched: print });
+  await pyodide.loadPackage(["numpy", "pillow", "pycryptodome"], { messageCallback: print });
+  const [pkg, main] = await Promise.all([fetch("ssfconv.zip"), fetch("main.py")]);
+  if (!pkg.ok || !main.ok) {
+    throw new Error("ssfconv.zip or main.py not found, see README");
+  }
+  pyodide.unpackArchive(await pkg.arrayBuffer(), "zip");
+  pyodide.runPython(await main.text());
+  print("Ready");
+  return { pyodide, run: pyodide.globals.get("run") };
+}
+
+const ready = init();
+ready.then(() => { button.disabled = false; }, (e) => print(e));
+
+document.getElementById("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const { pyodide, run } = await ready;
+  const file = document.getElementById("src").files[0];
+  const type = document.getElementById("type").value;
+  button.disabled = true;
+  download.hidden = true;
+  print("Converting " + file.name + " to " + type);
+  // 让页面先显示上面的文字，转换期间页面无响应
+  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+  try {
+    const path = run(new Uint8Array(await file.arrayBuffer()), file.name, type);
+    const blob = new Blob([pyodide.FS.readFile(path)], { type: "application/zip" });
+    URL.revokeObjectURL(download.href);
+    download.href = URL.createObjectURL(blob);
+    download.download = download.textContent = path.split("/").pop();
+    download.hidden = false;
+    print("Done");
+  } catch (e) {
+    print(e);
+  }
+  button.disabled = false;
+});
+</script>
+</body>
+</html>
