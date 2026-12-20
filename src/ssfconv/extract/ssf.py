@@ -1,4 +1,7 @@
-from Cryptodome.Cipher import AES
+try:
+    from Cryptodome.Cipher import AES
+except ImportError:  # Pyodide 只提供 pycryptodome
+    from Crypto.Cipher import AES
 import zlib, struct
 from pathlib import Path
 import zipfile

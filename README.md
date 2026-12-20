@@ -87,6 +87,21 @@ cp -r 【雨欣】蒲公英的思念  ~/.local/share/fcitx5/themes/
 grep Name ~/.local/share/fcitx5/themes/【雨欣】蒲公英的思念/theme.conf
 ```
 
+# 网页版
+
+`web/` 目录是一个静态网页，用 [Pyodide](https://pyodide.org) 在浏览器中运行本包，皮肤文件不会离开浏览器。Pyodide 及 numpy、pillow、pycryptodome 从 jsDelivr 加载。
+
+在仓库根目录打包并启动本地服务器：
+
+```shell
+python -m zipfile -c web/ssfconv.zip src/ssfconv
+python -m http.server -d web
+```
+
+然后打开 http://localhost:8000 。修改 `src/ssfconv` 后需要重新生成 `web/ssfconv.zip`。部署时把 `web/` 目录放到任意静态网站托管服务上即可。
+
+网页输出的 zip 解压后得到皮肤文件夹，按上文复制到对应目录。
+
 # 微调
 
 转换得到的皮肤配置或多或少会有点瑕疵，其实调整它们并不困难，快去试试吧
